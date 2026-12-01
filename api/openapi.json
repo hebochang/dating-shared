@@ -5,6 +5,7 @@
         "additionalProperties": false,
         "properties": {
           "challengeId": {
+            "deprecated": true,
             "type": "string"
           },
           "code": {
@@ -29,6 +30,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "isNewUser": {
+            "type": "boolean"
+          },
           "refreshToken": {
             "type": "string"
           },
@@ -48,31 +52,6 @@
             "type": "string"
           },
           "refreshToken": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "dating.account.v1.SendCodeRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "idempotencyKey": {
-            "type": "string"
-          },
-          "phoneNumber": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "dating.account.v1.SendCodeResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "challengeId": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "format": "date-time",
             "type": "string"
           }
         },
@@ -767,9 +746,9 @@
     }
   },
   "info": {
-    "description": "Infrastructure scaffold. Business RPC handlers return Unimplemented (HTTP 501). Requests and successful responses use protobuf JSON. Identity is derived from the verified bearer token. Admin endpoints are served by admin-api.",
+    "description": "WeChat mobile sign-in registers first-time users and issues application sessions. Unimplemented operations return HTTP 501. Requests and successful responses use protobuf JSON. Identity is derived from the verified bearer token. Admin endpoints are served by admin-api.",
     "title": "99相亲服务端 API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -826,14 +805,14 @@
           "403": {
             "description": "Insufficient permissions"
           },
+          "409": {
+            "description": "Idempotency conflict"
+          },
           "413": {
             "description": "Request too large"
           },
           "429": {
             "description": "Rate limited"
-          },
-          "501": {
-            "description": "Business operation is intentionally unimplemented"
           },
           "503": {
             "description": "Required service unavailable"
@@ -901,14 +880,14 @@
           "403": {
             "description": "Insufficient permissions"
           },
+          "409": {
+            "description": "Idempotency conflict"
+          },
           "413": {
             "description": "Request too large"
           },
           "429": {
             "description": "Rate limited"
-          },
-          "501": {
-            "description": "Business operation is intentionally unimplemented"
           },
           "503": {
             "description": "Required service unavailable"
@@ -921,81 +900,6 @@
         ],
         "x-admin-only": false,
         "x-grpc-method": "/dating.account.v1.AccountService/RefreshSession"
-      }
-    },
-    "/v1/account/send-code": {
-      "post": {
-        "operationId": "accountSendCode",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "X-Request-ID",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "schema": {
-              "maxLength": 128,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/dating.account.v1.SendCodeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/dating.account.v1.SendCodeResponse"
-                }
-              }
-            },
-            "description": "Implemented operation response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Authentication required"
-          },
-          "403": {
-            "description": "Insufficient permissions"
-          },
-          "413": {
-            "description": "Request too large"
-          },
-          "429": {
-            "description": "Rate limited"
-          },
-          "501": {
-            "description": "Business operation is intentionally unimplemented"
-          },
-          "503": {
-            "description": "Required service unavailable"
-          }
-        },
-        "security": [],
-        "summary": "SendCode",
-        "tags": [
-          "account"
-        ],
-        "x-admin-only": false,
-        "x-grpc-method": "/dating.account.v1.AccountService/SendCode"
       }
     },
     "/v1/admin/moderation/review": {

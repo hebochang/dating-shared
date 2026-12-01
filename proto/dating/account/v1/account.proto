@@ -7,8 +7,13 @@ option go_package = "github.com/99xiangqin/dating-shared/gen/dating/account/v1;a
 import "google/protobuf/timestamp.proto";
 
 service AccountService {
-  rpc SendCode(SendCodeRequest) returns (SendCodeResponse);
+  // Retained for gRPC compatibility. The public API supports WeChat sign-in.
+  rpc SendCode(SendCodeRequest) returns (SendCodeResponse) {
+    option deprecated = true;
+  }
+  // Exchanges a WeChat mobile SDK authorization code and registers the account on first login.
   rpc Login(LoginRequest) returns (LoginResponse);
+  // Rotates the application refresh token and issues a new access token.
   rpc RefreshSession(RefreshSessionRequest) returns (LoginResponse);
 }
 
@@ -24,8 +29,11 @@ message SendCodeResponse {
 }
 
 message LoginRequest {
-  string challenge_id = 1;
+  // Legacy SMS challenge. Leave unset when signing in with WeChat.
+  string challenge_id = 1 [deprecated = true];
+  // One-time authorization code returned by the WeChat Open Platform mobile SDK.
   string code = 2;
+  // Optional client installation identifier. Use the same value when refreshing.
   string device_id = 3;
   string idempotency_key = 4;
 }
@@ -40,5 +48,8 @@ message LoginResponse {
   string user_id = 1;
   string access_token = 2;
   string refresh_token = 3;
+  // Expiration of the application access token.
   google.protobuf.Timestamp expires_at = 4;
+  // True when the sign-in created the account. An absent ProtoJSON field means false.
+  bool is_new_user = 5;
 }

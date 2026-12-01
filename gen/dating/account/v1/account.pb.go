@@ -128,11 +128,16 @@ func (x *SendCodeResponse) GetExpiresAt() *timestamppb.Timestamp {
 }
 
 type LoginRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	ChallengeId    string                 `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
-	Code           string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
-	DeviceId       string                 `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	IdempotencyKey string                 `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Legacy SMS challenge. Leave unset when signing in with WeChat.
+	//
+	// Deprecated: Marked as deprecated in dating/account/v1/account.proto.
+	ChallengeId string `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
+	// One-time authorization code returned by the WeChat Open Platform mobile SDK.
+	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	// Optional client installation identifier. Use the same value when refreshing.
+	DeviceId       string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -167,6 +172,7 @@ func (*LoginRequest) Descriptor() ([]byte, []int) {
 	return file_dating_account_v1_account_proto_rawDescGZIP(), []int{2}
 }
 
+// Deprecated: Marked as deprecated in dating/account/v1/account.proto.
 func (x *LoginRequest) GetChallengeId() string {
 	if x != nil {
 		return x.ChallengeId
@@ -256,11 +262,14 @@ func (x *RefreshSessionRequest) GetIdempotencyKey() string {
 }
 
 type LoginResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	AccessToken   string                 `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	RefreshToken  string                 `protobuf:"bytes,3,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	UserId       string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	AccessToken  string                 `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken string                 `protobuf:"bytes,3,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	// Expiration of the application access token.
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// True when the sign-in created the account. An absent ProtoJSON field means false.
+	IsNewUser     bool `protobuf:"varint,5,opt,name=is_new_user,json=isNewUser,proto3" json:"is_new_user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -323,6 +332,13 @@ func (x *LoginResponse) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *LoginResponse) GetIsNewUser() bool {
+	if x != nil {
+		return x.IsNewUser
+	}
+	return false
+}
+
 var File_dating_account_v1_account_proto protoreflect.FileDescriptor
 
 const file_dating_account_v1_account_proto_rawDesc = "" +
@@ -334,24 +350,25 @@ const file_dating_account_v1_account_proto_rawDesc = "" +
 	"\x10SendCodeResponse\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x129\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x8b\x01\n" +
-	"\fLoginRequest\x12!\n" +
-	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12\x12\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x8f\x01\n" +
+	"\fLoginRequest\x12%\n" +
+	"\fchallenge_id\x18\x01 \x01(\tB\x02\x18\x01R\vchallengeId\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x1b\n" +
 	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\x12'\n" +
 	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"\x82\x01\n" +
 	"\x15RefreshSessionRequest\x12#\n" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12'\n" +
-	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"\xab\x01\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"\xcb\x01\n" +
 	"\rLoginResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
 	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt2\x8f\x02\n" +
-	"\x0eAccountService\x12S\n" +
-	"\bSendCode\x12\".dating.account.v1.SendCodeRequest\x1a#.dating.account.v1.SendCodeResponse\x12J\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x1e\n" +
+	"\vis_new_user\x18\x05 \x01(\bR\tisNewUser2\x94\x02\n" +
+	"\x0eAccountService\x12X\n" +
+	"\bSendCode\x12\".dating.account.v1.SendCodeRequest\x1a#.dating.account.v1.SendCodeResponse\"\x03\x88\x02\x01\x12J\n" +
 	"\x05Login\x12\x1f.dating.account.v1.LoginRequest\x1a .dating.account.v1.LoginResponse\x12\\\n" +
 	"\x0eRefreshSession\x12(.dating.account.v1.RefreshSessionRequest\x1a .dating.account.v1.LoginResponseBEZCgithub.com/99xiangqin/dating-shared/gen/dating/account/v1;accountv1b\x06proto3"
 

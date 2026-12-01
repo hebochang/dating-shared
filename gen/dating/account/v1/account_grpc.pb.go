@@ -28,8 +28,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AccountServiceClient interface {
+	// Deprecated: Do not use.
+	// Retained for gRPC compatibility. The public API supports WeChat sign-in.
 	SendCode(ctx context.Context, in *SendCodeRequest, opts ...grpc.CallOption) (*SendCodeResponse, error)
+	// Exchanges a WeChat mobile SDK authorization code and registers the account on first login.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
+	// Rotates the application refresh token and issues a new access token.
 	RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 }
 
@@ -41,6 +45,7 @@ func NewAccountServiceClient(cc grpc.ClientConnInterface) AccountServiceClient {
 	return &accountServiceClient{cc}
 }
 
+// Deprecated: Do not use.
 func (c *accountServiceClient) SendCode(ctx context.Context, in *SendCodeRequest, opts ...grpc.CallOption) (*SendCodeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SendCodeResponse)
@@ -75,8 +80,12 @@ func (c *accountServiceClient) RefreshSession(ctx context.Context, in *RefreshSe
 // All implementations must embed UnimplementedAccountServiceServer
 // for forward compatibility.
 type AccountServiceServer interface {
+	// Deprecated: Do not use.
+	// Retained for gRPC compatibility. The public API supports WeChat sign-in.
 	SendCode(context.Context, *SendCodeRequest) (*SendCodeResponse, error)
+	// Exchanges a WeChat mobile SDK authorization code and registers the account on first login.
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
+	// Rotates the application refresh token and issues a new access token.
 	RefreshSession(context.Context, *RefreshSessionRequest) (*LoginResponse, error)
 	mustEmbedUnimplementedAccountServiceServer()
 }

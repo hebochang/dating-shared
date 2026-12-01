@@ -60,7 +60,8 @@ type HTTP struct {
 }
 
 type RPC struct {
-	ListenOn string `json:",default=127.0.0.1:8081"`
+	ListenOn       string                   `json:",default=127.0.0.1:8081"`
+	MethodTimeouts []zrpc.MethodTimeoutConf `json:",optional"`
 }
 
 type Auth struct {

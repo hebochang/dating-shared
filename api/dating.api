@@ -3,8 +3,8 @@ syntax = "v1"
 
 info (
 	title: "99相亲 API"
-	desc: "Business operations return HTTP 501 until implemented."
-	version: "0.1.0"
+	desc: "WeChat mobile sign-in and account sessions."
+	version: "0.2.0"
 )
 
 type DatingAccountV1LoginRequest {
@@ -19,22 +19,13 @@ type DatingAccountV1LoginResponse {
 	AccessToken string `json:"accessToken,optional"`
 	RefreshToken string `json:"refreshToken,optional"`
 	ExpiresAt string `json:"expiresAt,optional"`
+	IsNewUser bool `json:"isNewUser,optional"`
 }
 
 type DatingAccountV1RefreshSessionRequest {
 	RefreshToken string `json:"refreshToken,optional"`
 	DeviceId string `json:"deviceId,optional"`
 	IdempotencyKey string `json:"idempotencyKey,optional"`
-}
-
-type DatingAccountV1SendCodeRequest {
-	PhoneNumber string `json:"phoneNumber,optional"`
-	IdempotencyKey string `json:"idempotencyKey,optional"`
-}
-
-type DatingAccountV1SendCodeResponse {
-	ChallengeId string `json:"challengeId,optional"`
-	ExpiresAt string `json:"expiresAt,optional"`
 }
 
 type DatingCommonV1ChatMessage {
@@ -265,14 +256,6 @@ type DatingVerificationV1Verification {
 	State string `json:"state,optional"`
 	ProviderFlowUrl string `json:"providerFlowUrl,optional"`
 	UpdatedAt string `json:"updatedAt,optional"`
-}
-
-@server (
-	group: account
-)
-service dating-api {
-	@handler accountSendCode
-	post /v1/account/send-code (DatingAccountV1SendCodeRequest) returns (DatingAccountV1SendCodeResponse)
 }
 
 @server (

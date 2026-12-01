@@ -15,16 +15,27 @@ import (
 
 // RunRPC runs one RPC group's server. Register should bind all of its protobuf services.
 func RunRPC(group string, register func(*grpc.Server)) {
-	runCLI([]string{"rpc"}, group, func(c config.Config, _ *dependencies.Clients) (Process, error) {
+	RunRPCWithClients(group, func(server *grpc.Server, _ config.Config, _ *dependencies.Clients) {
+		register(server)
+	})
+}
+
+// RunRPCWithClients provides the configured dependencies to handlers as they are registered.
+// The runtime owns the clients and closes them when the process shuts down.
+func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, *dependencies.Clients)) {
+	runCLI([]string{"rpc"}, group, func(c config.Config, clients *dependencies.Clients) (Process, error) {
 		var rc zrpc.RpcServerConf
 		if err := conf.FillDefault(&rc); err != nil {
 			return Process{}, err
 		}
 		rc.ServiceConf, rc.ListenOn = c.ServiceConf, c.RPC.ListenOn
+		rc.MethodTimeouts = c.RPC.MethodTimeouts
 		rc.Middlewares.Stat = false // Request logging can include private message bodies.
 		rc.Middlewares.Breaker = false
 
-		server, err := zrpc.NewServer(rc, register)
+		server, err := zrpc.NewServer(rc, func(server *grpc.Server) {
+			register(server, c, clients)
+		})
 		if err != nil {
 			return Process{}, err
 		}
