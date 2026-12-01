@@ -42,6 +42,33 @@
         },
         "type": "object"
       },
+      "dating.account.v1.PasswordRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "password": {
+            "description": "8 to 72 UTF-8 bytes. Send the password unchanged.",
+            "format": "password",
+            "type": "string",
+            "writeOnly": true
+          },
+          "username": {
+            "description": "Case-insensitive username.",
+            "pattern": "^[A-Za-z0-9_]{3,32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object"
+      },
       "dating.account.v1.RefreshSessionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -746,9 +773,9 @@
     }
   },
   "info": {
-    "description": "WeChat mobile sign-in registers first-time users and issues application sessions. Unimplemented operations return HTTP 501. Requests and successful responses use protobuf JSON. Identity is derived from the verified bearer token. Admin endpoints are served by admin-api.",
+    "description": "Mobile clients can register and sign in with a username and password or sign in with WeChat. Unimplemented operations return HTTP 501. Requests and successful responses use protobuf JSON. Identity is derived from the verified bearer token. Admin endpoints are served by admin-api.",
     "title": "99相亲服务端 API",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -825,6 +852,156 @@
         ],
         "x-admin-only": false,
         "x-grpc-method": "/dating.account.v1.AccountService/Login"
+      }
+    },
+    "/v1/account/password/login": {
+      "post": {
+        "operationId": "accountLoginPassword",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dating.account.v1.PasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dating.account.v1.LoginResponse"
+                }
+              }
+            },
+            "description": "Implemented operation response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [],
+        "summary": "LoginPassword",
+        "tags": [
+          "account"
+        ],
+        "x-admin-only": false,
+        "x-grpc-method": "/dating.account.v1.AccountService/LoginPassword"
+      }
+    },
+    "/v1/account/password/register": {
+      "post": {
+        "operationId": "accountRegisterPassword",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dating.account.v1.PasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dating.account.v1.LoginResponse"
+                }
+              }
+            },
+            "description": "Implemented operation response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "409": {
+            "description": "Username already registered or idempotency conflict"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [],
+        "summary": "RegisterPassword",
+        "tags": [
+          "account"
+        ],
+        "x-admin-only": false,
+        "x-grpc-method": "/dating.account.v1.AccountService/RegisterPassword"
       }
     },
     "/v1/account/refresh": {

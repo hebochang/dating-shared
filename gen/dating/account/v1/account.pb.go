@@ -339,6 +339,77 @@ func (x *LoginResponse) GetIsNewUser() bool {
 	return false
 }
 
+type PasswordRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 3 到 32 个 ASCII 字母、数字或下划线，用户名不区分大小写。
+	Username string `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
+	// 密码的原始 UTF-8 编码长度为 8 到 72 字节。
+	Password string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	// 可选。刷新令牌时使用同一安装标识。
+	DeviceId       string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PasswordRequest) Reset() {
+	*x = PasswordRequest{}
+	mi := &file_dating_account_v1_account_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasswordRequest) ProtoMessage() {}
+
+func (x *PasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_dating_account_v1_account_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasswordRequest.ProtoReflect.Descriptor instead.
+func (*PasswordRequest) Descriptor() ([]byte, []int) {
+	return file_dating_account_v1_account_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *PasswordRequest) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *PasswordRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *PasswordRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *PasswordRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
 var File_dating_account_v1_account_proto protoreflect.FileDescriptor
 
 const file_dating_account_v1_account_proto_rawDesc = "" +
@@ -366,11 +437,18 @@ const file_dating_account_v1_account_proto_rawDesc = "" +
 	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\x129\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x1e\n" +
-	"\vis_new_user\x18\x05 \x01(\bR\tisNewUser2\x94\x02\n" +
+	"\vis_new_user\x18\x05 \x01(\bR\tisNewUser\"\x8f\x01\n" +
+	"\x0fPasswordRequest\x12\x1a\n" +
+	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1b\n" +
+	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\x12'\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey2\xc5\x03\n" +
 	"\x0eAccountService\x12X\n" +
 	"\bSendCode\x12\".dating.account.v1.SendCodeRequest\x1a#.dating.account.v1.SendCodeResponse\"\x03\x88\x02\x01\x12J\n" +
 	"\x05Login\x12\x1f.dating.account.v1.LoginRequest\x1a .dating.account.v1.LoginResponse\x12\\\n" +
-	"\x0eRefreshSession\x12(.dating.account.v1.RefreshSessionRequest\x1a .dating.account.v1.LoginResponseBEZCgithub.com/99xiangqin/dating-shared/gen/dating/account/v1;accountv1b\x06proto3"
+	"\x0eRefreshSession\x12(.dating.account.v1.RefreshSessionRequest\x1a .dating.account.v1.LoginResponse\x12X\n" +
+	"\x10RegisterPassword\x12\".dating.account.v1.PasswordRequest\x1a .dating.account.v1.LoginResponse\x12U\n" +
+	"\rLoginPassword\x12\".dating.account.v1.PasswordRequest\x1a .dating.account.v1.LoginResponseBEZCgithub.com/99xiangqin/dating-shared/gen/dating/account/v1;accountv1b\x06proto3"
 
 var (
 	file_dating_account_v1_account_proto_rawDescOnce sync.Once
@@ -384,26 +462,31 @@ func file_dating_account_v1_account_proto_rawDescGZIP() []byte {
 	return file_dating_account_v1_account_proto_rawDescData
 }
 
-var file_dating_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_dating_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_dating_account_v1_account_proto_goTypes = []any{
 	(*SendCodeRequest)(nil),       // 0: dating.account.v1.SendCodeRequest
 	(*SendCodeResponse)(nil),      // 1: dating.account.v1.SendCodeResponse
 	(*LoginRequest)(nil),          // 2: dating.account.v1.LoginRequest
 	(*RefreshSessionRequest)(nil), // 3: dating.account.v1.RefreshSessionRequest
 	(*LoginResponse)(nil),         // 4: dating.account.v1.LoginResponse
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*PasswordRequest)(nil),       // 5: dating.account.v1.PasswordRequest
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
 }
 var file_dating_account_v1_account_proto_depIdxs = []int32{
-	5, // 0: dating.account.v1.SendCodeResponse.expires_at:type_name -> google.protobuf.Timestamp
-	5, // 1: dating.account.v1.LoginResponse.expires_at:type_name -> google.protobuf.Timestamp
+	6, // 0: dating.account.v1.SendCodeResponse.expires_at:type_name -> google.protobuf.Timestamp
+	6, // 1: dating.account.v1.LoginResponse.expires_at:type_name -> google.protobuf.Timestamp
 	0, // 2: dating.account.v1.AccountService.SendCode:input_type -> dating.account.v1.SendCodeRequest
 	2, // 3: dating.account.v1.AccountService.Login:input_type -> dating.account.v1.LoginRequest
 	3, // 4: dating.account.v1.AccountService.RefreshSession:input_type -> dating.account.v1.RefreshSessionRequest
-	1, // 5: dating.account.v1.AccountService.SendCode:output_type -> dating.account.v1.SendCodeResponse
-	4, // 6: dating.account.v1.AccountService.Login:output_type -> dating.account.v1.LoginResponse
-	4, // 7: dating.account.v1.AccountService.RefreshSession:output_type -> dating.account.v1.LoginResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
+	5, // 5: dating.account.v1.AccountService.RegisterPassword:input_type -> dating.account.v1.PasswordRequest
+	5, // 6: dating.account.v1.AccountService.LoginPassword:input_type -> dating.account.v1.PasswordRequest
+	1, // 7: dating.account.v1.AccountService.SendCode:output_type -> dating.account.v1.SendCodeResponse
+	4, // 8: dating.account.v1.AccountService.Login:output_type -> dating.account.v1.LoginResponse
+	4, // 9: dating.account.v1.AccountService.RefreshSession:output_type -> dating.account.v1.LoginResponse
+	4, // 10: dating.account.v1.AccountService.RegisterPassword:output_type -> dating.account.v1.LoginResponse
+	4, // 11: dating.account.v1.AccountService.LoginPassword:output_type -> dating.account.v1.LoginResponse
+	7, // [7:12] is the sub-list for method output_type
+	2, // [2:7] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
 	2, // [2:2] is the sub-list for extension extendee
 	0, // [0:2] is the sub-list for field type_name
@@ -420,7 +503,7 @@ func file_dating_account_v1_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dating_account_v1_account_proto_rawDesc), len(file_dating_account_v1_account_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

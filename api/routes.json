@@ -1,5 +1,7 @@
 [
   {"method":"POST","path":"/v1/account/login","domain":"account","rpcMethod":"/dating.account.v1.AccountService/Login","public":true,"idempotency":true},
+  {"method":"POST","path":"/v1/account/password/register","domain":"account","rpcMethod":"/dating.account.v1.AccountService/RegisterPassword","public":true,"idempotency":true},
+  {"method":"POST","path":"/v1/account/password/login","domain":"account","rpcMethod":"/dating.account.v1.AccountService/LoginPassword","public":true,"idempotency":true},
   {"method":"POST","path":"/v1/account/refresh","domain":"account","rpcMethod":"/dating.account.v1.AccountService/RefreshSession","public":true,"idempotency":true},
   {"method":"POST","path":"/v1/profile/get","domain":"profile","rpcMethod":"/dating.profile.v1.ProfileService/GetProfile"},
   {"method":"POST","path":"/v1/profile/update","domain":"profile","rpcMethod":"/dating.profile.v1.ProfileService/UpdateProfile","idempotency":true},

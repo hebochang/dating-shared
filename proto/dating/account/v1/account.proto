@@ -15,6 +15,10 @@ service AccountService {
   rpc Login(LoginRequest) returns (LoginResponse);
   // Rotates the application refresh token and issues a new access token.
   rpc RefreshSession(RefreshSessionRequest) returns (LoginResponse);
+  // 使用用户名和密码创建账号，并签发登录令牌。
+  rpc RegisterPassword(PasswordRequest) returns (LoginResponse);
+  // 校验用户名和密码并签发登录令牌。
+  rpc LoginPassword(PasswordRequest) returns (LoginResponse);
 }
 
 message SendCodeRequest {
@@ -52,4 +56,14 @@ message LoginResponse {
   google.protobuf.Timestamp expires_at = 4;
   // True when the sign-in created the account. An absent ProtoJSON field means false.
   bool is_new_user = 5;
+}
+
+message PasswordRequest {
+  // 3 到 32 个 ASCII 字母、数字或下划线，用户名不区分大小写。
+  string username = 1;
+  // 密码的原始 UTF-8 编码长度为 8 到 72 字节。
+  string password = 2;
+  // 可选。刷新令牌时使用同一安装标识。
+  string device_id = 3;
+  string idempotency_key = 4;
 }

@@ -23,6 +23,19 @@ HTTP 成功响应使用 protobuf 输出消息本身。错误由网关返回 HTTP
 
 成功响应包含 `userId`、`accessToken`、`refreshToken` 和访问令牌到期时间 `expiresAt`。首次创建账号时返回 `isNewUser: true`。按 ProtoJSON 默认规则，该字段缺省表示 false。客户端刷新后应当同时保存新返回的两个令牌。HTTP 请求使用 `Authorization: Bearer <accessToken>`，WebSocket 在连接后的第一帧发送 `{"type":"authenticate","token":"<accessToken>"}`。
 
+## 用户名和密码注册与登录
+
+这两个公开接口都需要请求头 `Content-Type: application/json` 和 `Idempotency-Key`。每次新操作使用新键，重试同一次操作时复用原键和原请求体。
+
+| 端点 | 请求体示例 | 成功结果 |
+| --- | --- | --- |
+| `POST /v1/account/password/register` | `{"username":"Lin_99","password":"<8 到 72 字节的密码>"}` | 创建账号并登录，返回 `isNewUser: true` 和令牌 |
+| `POST /v1/account/password/login` | `{"username":"lin_99","password":"<注册时的密码>"}` | 登录已有账号，返回同一个 `userId` 和新会话 |
+
+用户名由 3 到 32 个 ASCII 字母、数字或下划线组成，登录时忽略字母大小写。密码按原样发送，长度按 UTF-8 字节计算。请求还可提供 `deviceId`。注册和登录签发的令牌可直接用于 HTTP 和 WebSocket，后续通过 `POST /v1/account/refresh` 刷新，传入与登录时相同的安装标识。
+
+请求字段不合法返回 400，注册名已被占用返回 409，用户名或密码错误统一返回 401。公开环境的密码请求应使用 HTTPS。
+
 ## 协议生成
 
 重新生成 Go 协议代码执行 `bash proto/generate.sh`，依赖 Go 和 protoc 33.0，脚本会安装固定版本的 Go 插件，同时更新 HTTP 文档。单独更新 HTTP 文档执行 `go run ./api/specgen`。`openapi.json` 与 `dating.api` 用于接口设计和客户端对接，路由和消息定义以 `routes.json` 与 `proto/` 为准。

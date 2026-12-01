@@ -19,9 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AccountService_SendCode_FullMethodName       = "/dating.account.v1.AccountService/SendCode"
-	AccountService_Login_FullMethodName          = "/dating.account.v1.AccountService/Login"
-	AccountService_RefreshSession_FullMethodName = "/dating.account.v1.AccountService/RefreshSession"
+	AccountService_SendCode_FullMethodName         = "/dating.account.v1.AccountService/SendCode"
+	AccountService_Login_FullMethodName            = "/dating.account.v1.AccountService/Login"
+	AccountService_RefreshSession_FullMethodName   = "/dating.account.v1.AccountService/RefreshSession"
+	AccountService_RegisterPassword_FullMethodName = "/dating.account.v1.AccountService/RegisterPassword"
+	AccountService_LoginPassword_FullMethodName    = "/dating.account.v1.AccountService/LoginPassword"
 )
 
 // AccountServiceClient is the client API for AccountService service.
@@ -35,6 +37,10 @@ type AccountServiceClient interface {
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 	// Rotates the application refresh token and issues a new access token.
 	RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...grpc.CallOption) (*LoginResponse, error)
+	// 使用用户名和密码创建账号，并签发登录令牌。
+	RegisterPassword(ctx context.Context, in *PasswordRequest, opts ...grpc.CallOption) (*LoginResponse, error)
+	// 校验用户名和密码并签发登录令牌。
+	LoginPassword(ctx context.Context, in *PasswordRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 }
 
 type accountServiceClient struct {
@@ -76,6 +82,26 @@ func (c *accountServiceClient) RefreshSession(ctx context.Context, in *RefreshSe
 	return out, nil
 }
 
+func (c *accountServiceClient) RegisterPassword(ctx context.Context, in *PasswordRequest, opts ...grpc.CallOption) (*LoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LoginResponse)
+	err := c.cc.Invoke(ctx, AccountService_RegisterPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountServiceClient) LoginPassword(ctx context.Context, in *PasswordRequest, opts ...grpc.CallOption) (*LoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LoginResponse)
+	err := c.cc.Invoke(ctx, AccountService_LoginPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AccountServiceServer is the server API for AccountService service.
 // All implementations must embed UnimplementedAccountServiceServer
 // for forward compatibility.
@@ -87,6 +113,10 @@ type AccountServiceServer interface {
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
 	// Rotates the application refresh token and issues a new access token.
 	RefreshSession(context.Context, *RefreshSessionRequest) (*LoginResponse, error)
+	// 使用用户名和密码创建账号，并签发登录令牌。
+	RegisterPassword(context.Context, *PasswordRequest) (*LoginResponse, error)
+	// 校验用户名和密码并签发登录令牌。
+	LoginPassword(context.Context, *PasswordRequest) (*LoginResponse, error)
 	mustEmbedUnimplementedAccountServiceServer()
 }
 
@@ -105,6 +135,12 @@ func (UnimplementedAccountServiceServer) Login(context.Context, *LoginRequest) (
 }
 func (UnimplementedAccountServiceServer) RefreshSession(context.Context, *RefreshSessionRequest) (*LoginResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RefreshSession not implemented")
+}
+func (UnimplementedAccountServiceServer) RegisterPassword(context.Context, *PasswordRequest) (*LoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RegisterPassword not implemented")
+}
+func (UnimplementedAccountServiceServer) LoginPassword(context.Context, *PasswordRequest) (*LoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LoginPassword not implemented")
 }
 func (UnimplementedAccountServiceServer) mustEmbedUnimplementedAccountServiceServer() {}
 func (UnimplementedAccountServiceServer) testEmbeddedByValue()                        {}
@@ -181,6 +217,42 @@ func _AccountService_RefreshSession_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AccountService_RegisterPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).RegisterPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_RegisterPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).RegisterPassword(ctx, req.(*PasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountService_LoginPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).LoginPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_LoginPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).LoginPassword(ctx, req.(*PasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AccountService_ServiceDesc is the grpc.ServiceDesc for AccountService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -199,6 +271,14 @@ var AccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RefreshSession",
 			Handler:    _AccountService_RefreshSession_Handler,
+		},
+		{
+			MethodName: "RegisterPassword",
+			Handler:    _AccountService_RegisterPassword_Handler,
+		},
+		{
+			MethodName: "LoginPassword",
+			Handler:    _AccountService_LoginPassword_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
