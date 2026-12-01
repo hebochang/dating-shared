@@ -1,5 +1,4 @@
-// Package service runs a go-zero process with the shared CLI, management endpoints
-// and dependency lifecycle.
+// Package service 使用共享 CLI、管理端点和依赖生命周期运行 go-zero 进程。
 package service
 
 import (
@@ -23,15 +22,15 @@ import (
 	zmetrics "github.com/zeromicro/go-zero/core/prometheus"
 )
 
-// Process describes the lifecycle of a single configured role. Start blocks until
-// shutdown. Check and Close are optional. Close runs before dependencies are closed.
+// Process 描述单个已配置角色的生命周期。Start 会阻塞到关闭为止。
+// Check 和 Close 可选。Close 在依赖关闭之前执行。
 type Process struct {
 	Start func() error
 	Check func(context.Context) error
 	Close func()
 }
 
-// Run loads the service configuration and runs a process for one of the given roles.
+// Run 加载服务配置，并按给定角色之一运行进程。
 func Run(roles []string, prepare func(config.Config, *dependencies.Clients) (Process, error)) {
 	runCLI(roles, "", prepare)
 }
@@ -64,7 +63,7 @@ func validateRole(c config.Config, roles []string, group string) error {
 }
 
 func run(c config.Config, prepare func(config.Config, *dependencies.Clients) (Process, error)) error {
-	// Serve only metrics on a private mux. The default mux also registers pprof.
+	// 只在私有 mux 上提供指标。默认 mux 还会注册 pprof。
 	if c.Prometheus.Host != "" {
 		listener, err := net.Listen("tcp", net.JoinHostPort(c.Prometheus.Host, strconv.Itoa(c.Prometheus.Port)))
 		if err != nil {

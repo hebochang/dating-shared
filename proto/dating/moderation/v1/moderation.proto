@@ -12,7 +12,7 @@ service ModerationService {
 message SubmitReportRequest {
   string target_user_id = 1;
   string reason = 2;
-  // Access-controlled object/message references, not raw identity material.
+  // 受访问控制的对象或消息引用，不是原始身份材料。
   repeated string evidence_references = 3;
   string idempotency_key = 4;
 }

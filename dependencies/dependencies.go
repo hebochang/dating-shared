@@ -104,7 +104,7 @@ func openMySQL(mode string, dbConfig config.MySQL, envKey string) (*sql.DB, erro
 	return pool, nil
 }
 
-// Check returns a dependency name rather than driver errors, which may contain credentials.
+// Check 返回依赖名称，而不是可能包含凭证的驱动错误。
 func (c *Clients) Check(ctx context.Context) error {
 	if c.DB != nil {
 		if err := c.DB.PingContext(ctx); err != nil {

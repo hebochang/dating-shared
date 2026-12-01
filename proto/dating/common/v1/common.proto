@@ -6,7 +6,7 @@ option go_package = "github.com/99xiangqin/dating-shared/gen/dating/common/v1;co
 
 import "google/protobuf/timestamp.proto";
 
-// Public display fields. Legal identity information belongs to verification storage.
+// 公开展示字段。法定身份信息属于认证存储。
 message PublicProfile {
   string user_id = 1;
   string display_name = 2;
@@ -36,7 +36,7 @@ message ChatMessage {
   string conversation_id = 2;
   string sender_user_id = 3;
   string client_message_id = 4;
-  // The committed sequence within a conversation; ProtoJSON represents uint64 as a string.
+  // 会话内已提交的序号；ProtoJSON 把 uint64 表示为字符串。
   uint64 sequence = 5;
   MessageContent content = 6;
   google.protobuf.Timestamp accepted_at = 7;

@@ -46,7 +46,7 @@ func Bearer(header string) string {
 	return ""
 }
 
-// Authenticate the calling service before trusting any forwarded user metadata.
+// 在信任任何转发来的用户元数据之前，先认证调用方服务。
 func ServiceInterceptor(secret string) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		if info.FullMethod == "/grpc.health.v1.Health/Check" {

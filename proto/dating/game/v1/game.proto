@@ -45,7 +45,7 @@ message Choice {
   string text = 2;
 }
 
-// This is a participant-specific projection, not the authoritative server state.
+// 这是参与者视角的投影，不是服务端的权威状态。
 message RoomView {
   string room_id = 1;
   string conversation_id = 2;
@@ -57,7 +57,7 @@ message RoomView {
   bool own_answer_submitted = 8;
   bool peer_answer_submitted = 9;
   string own_choice_id = 10;
-  // Populate only after the server has transitioned to the reveal phase.
+  // 仅在服务端进入揭晓阶段之后填充。
   optional string revealed_peer_choice_id = 11;
   google.protobuf.Timestamp deadline_at = 12;
 }

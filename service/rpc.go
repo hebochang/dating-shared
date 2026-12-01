@@ -13,15 +13,15 @@ import (
 	"google.golang.org/grpc/credentials"
 )
 
-// RunRPC runs one RPC group's server. Register should bind all of its protobuf services.
+// RunRPC 启动一个 RPC 分组的服务。Register 应绑定该分组的全部 protobuf 服务。
 func RunRPC(group string, register func(*grpc.Server)) {
 	RunRPCWithClients(group, func(server *grpc.Server, _ config.Config, _ *dependencies.Clients) {
 		register(server)
 	})
 }
 
-// RunRPCWithClients provides the configured dependencies to handlers as they are registered.
-// The runtime owns the clients and closes them when the process shuts down.
+// RunRPCWithClients 在注册处理器时提供已配置的依赖。
+// 运行时持有这些客户端，并在进程关闭时关闭它们。
 func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, *dependencies.Clients)) {
 	runCLI([]string{"rpc"}, group, func(c config.Config, clients *dependencies.Clients) (Process, error) {
 		var rc zrpc.RpcServerConf
@@ -30,7 +30,7 @@ func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, 
 		}
 		rc.ServiceConf, rc.ListenOn = c.ServiceConf, c.RPC.ListenOn
 		rc.MethodTimeouts = c.RPC.MethodTimeouts
-		rc.Middlewares.Stat = false // Request logging can include private message bodies.
+		rc.Middlewares.Stat = false // 请求日志可能包含私密消息正文。
 		rc.Middlewares.Breaker = false
 
 		server, err := zrpc.NewServer(rc, func(server *grpc.Server) {

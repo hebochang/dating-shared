@@ -21,7 +21,7 @@ message GetProfileResponse {
 }
 
 message UpdateProfileRequest {
-  // The actor is taken from authenticated RPC metadata, never from profile.user_id.
+  // 操作者取自已认证的 RPC 元数据，绝不取自 profile.user_id。
   dating.common.v1.PublicProfile profile = 1;
   uint64 expected_version = 2;
   string idempotency_key = 3;

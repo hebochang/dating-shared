@@ -12,9 +12,9 @@ import (
 
 const moderationReviewMethod = "/dating.moderation.v1.ModerationService/Review"
 
-// AdminPeerInterceptor requires the admin-api workload's verified client
-// certificate for moderation Review. Install it only on mTLS RPC listeners,
-// after the shared service credential interceptor.
+// AdminPeerInterceptor 要求审核 Review 时出示 admin-api 工作负载已验证的客户端
+// 证书。仅安装在 mTLS RPC 监听器上，
+// 并且要装在共享服务凭证拦截器之后。
 func AdminPeerInterceptor() grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, request any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		if info.FullMethod != moderationReviewMethod {

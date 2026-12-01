@@ -7,13 +7,13 @@ option go_package = "github.com/99xiangqin/dating-shared/gen/dating/account/v1;a
 import "google/protobuf/timestamp.proto";
 
 service AccountService {
-  // Retained for gRPC compatibility. The public API supports WeChat sign-in.
+  // 为兼容 gRPC 而保留。公开 API 支持微信登录。
   rpc SendCode(SendCodeRequest) returns (SendCodeResponse) {
     option deprecated = true;
   }
-  // Exchanges a WeChat mobile SDK authorization code and registers the account on first login.
+  // 用微信移动端 SDK 授权码换取登录态，并在首次登录时注册账号。
   rpc Login(LoginRequest) returns (LoginResponse);
-  // Rotates the application refresh token and issues a new access token.
+  // 轮换应用刷新令牌，并签发新的访问令牌。
   rpc RefreshSession(RefreshSessionRequest) returns (LoginResponse);
   // 使用用户名和密码创建账号，并签发登录令牌。
   rpc RegisterPassword(PasswordRequest) returns (LoginResponse);
@@ -22,7 +22,7 @@ service AccountService {
 }
 
 message SendCodeRequest {
-  // Phone numbers and verification codes must be redacted from application logs.
+  // 手机号和验证码必须从应用日志中脱敏。
   string phone_number = 1;
   string idempotency_key = 2;
 }
@@ -33,11 +33,11 @@ message SendCodeResponse {
 }
 
 message LoginRequest {
-  // Legacy SMS challenge. Leave unset when signing in with WeChat.
+  // 旧版短信验证。使用微信登录时不要填写。
   string challenge_id = 1 [deprecated = true];
-  // One-time authorization code returned by the WeChat Open Platform mobile SDK.
+  // 微信开放平台移动端 SDK 返回的一次性授权码。
   string code = 2;
-  // Optional client installation identifier. Use the same value when refreshing.
+  // 可选的客户端安装标识。刷新时使用同一个值。
   string device_id = 3;
   string idempotency_key = 4;
 }
@@ -52,9 +52,9 @@ message LoginResponse {
   string user_id = 1;
   string access_token = 2;
   string refresh_token = 3;
-  // Expiration of the application access token.
+  // 应用访问令牌的过期时间。
   google.protobuf.Timestamp expires_at = 4;
-  // True when the sign-in created the account. An absent ProtoJSON field means false.
+  // 为 true 表示本次登录创建了账号。ProtoJSON 省略该字段表示 false。
   bool is_new_user = 5;
 }
 

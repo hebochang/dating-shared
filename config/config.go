@@ -11,8 +11,8 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 )
 
-// rpcDomains maps the service identities used for discovery and mutual TLS
-// to the protobuf domains hosted on each listener.
+// rpcDomains 把用于服务发现和双向 TLS 的服务身份，
+// 映射到每个监听器上托管的 protobuf 域。
 var rpcDomains = map[string][]string{
 	"account":      {"account", "profile", "discovery"},
 	"interaction":  {"interaction", "inbox", "game"},

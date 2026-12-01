@@ -27,7 +27,7 @@ enum VerificationState {
 
 message StartVerificationRequest {
   VerificationKind kind = 1;
-  // Reference to separately access-controlled consent and provider input records.
+  // 指向单独做访问控制的同意记录和供应商输入记录。
   string consent_reference = 2;
   string input_reference = 3;
   string idempotency_key = 4;
