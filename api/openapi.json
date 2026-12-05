@@ -485,6 +485,24 @@
         },
         "type": "object"
       },
+      "dating.interaction.v1.Like": {
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "peer": {
+            "$ref": "#/components/schemas/dating.common.v1.PublicProfile"
+          }
+        },
+        "type": "object"
+      },
       "dating.interaction.v1.LikeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -505,6 +523,45 @@
           },
           "matched": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "dating.interaction.v1.ListLikesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "incoming",
+              "outgoing"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "type": "object"
+      },
+      "dating.interaction.v1.ListLikesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "likes": {
+            "items": {
+              "$ref": "#/components/schemas/dating.interaction.v1.Like"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -1827,6 +1884,72 @@
         ],
         "x-admin-only": false,
         "x-grpc-method": "/dating.interaction.v1.InteractionService/Like"
+      }
+    },
+    "/v1/interaction/likes": {
+      "post": {
+        "operationId": "interactionListLikes",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dating.interaction.v1.ListLikesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dating.interaction.v1.ListLikesResponse"
+                }
+              }
+            },
+            "description": "Implemented operation response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "ListLikes",
+        "tags": [
+          "interaction"
+        ],
+        "x-admin-only": false,
+        "x-grpc-method": "/dating.interaction.v1.InteractionService/ListLikes"
       }
     },
     "/v1/interaction/matches": {

@@ -77,6 +77,10 @@ func generate() error {
 			properties["username"] = object{"type": "string", "pattern": "^[A-Za-z0-9_]{3,32}$", "description": "Case-insensitive username."}
 			properties["password"] = object{"type": "string", "format": "password", "writeOnly": true, "description": "8 to 72 UTF-8 bytes. Send the password unchanged."}
 		}
+		if name == "dating.interaction.v1.ListLikesRequest" {
+			schema["required"] = []string{"direction"}
+			properties["direction"] = object{"type": "string", "enum": []string{"incoming", "outgoing"}}
+		}
 		schemas[name] = schema
 	}
 	paths := object{}
@@ -100,6 +104,9 @@ func generate() error {
 			if method.Name() == "RegisterPassword" {
 				responses["409"] = object{"description": "Username already registered or idempotency conflict"}
 			}
+		}
+		if r.Domain == "interaction" && method.Name() == "ListLikes" {
+			delete(responses, "501")
 		}
 		paths[r.Path] = object{strings.ToLower(r.Method): object{
 			"operationId":   r.Domain + string(method.Name()),

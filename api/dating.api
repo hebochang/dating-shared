@@ -169,6 +169,13 @@ type DatingInteractionV1BlockResponse {
 	Blocked bool `json:"blocked,optional"`
 }
 
+type DatingInteractionV1Like {
+	Peer DatingCommonV1PublicProfile `json:"peer,optional"`
+	Matched bool `json:"matched,optional"`
+	ConversationId string `json:"conversationId,optional"`
+	MatchId string `json:"matchId,optional"`
+}
+
 type DatingInteractionV1LikeRequest {
 	TargetUserId string `json:"targetUserId,optional"`
 	IdempotencyKey string `json:"idempotencyKey,optional"`
@@ -177,6 +184,17 @@ type DatingInteractionV1LikeRequest {
 type DatingInteractionV1LikeResponse {
 	Matched bool `json:"matched,optional"`
 	ConversationId string `json:"conversationId,optional"`
+}
+
+type DatingInteractionV1ListLikesRequest {
+	Direction string `json:"direction,optional"`
+	Cursor string `json:"cursor,optional"`
+	Limit uint32 `json:"limit,optional"`
+}
+
+type DatingInteractionV1ListLikesResponse {
+	Likes []DatingInteractionV1Like `json:"likes,optional"`
+	NextCursor string `json:"nextCursor,optional"`
 }
 
 type DatingInteractionV1ListMatchesRequest {
@@ -331,6 +349,15 @@ service dating-api {
 service dating-api {
 	@handler interactionLike
 	post /v1/interaction/like (DatingInteractionV1LikeRequest) returns (DatingInteractionV1LikeResponse)
+}
+
+@server (
+	group: interaction
+	jwt: Auth
+)
+service dating-api {
+	@handler interactionListLikes
+	post /v1/interaction/likes (DatingInteractionV1ListLikesRequest) returns (DatingInteractionV1ListLikesResponse)
 }
 
 @server (

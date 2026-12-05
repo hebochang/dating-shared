@@ -9,6 +9,7 @@ import "google/protobuf/timestamp.proto";
 
 service InteractionService {
   rpc Like(LikeRequest) returns (LikeResponse);
+  rpc ListLikes(ListLikesRequest) returns (ListLikesResponse);
   rpc ListMatches(ListMatchesRequest) returns (ListMatchesResponse);
   rpc Block(BlockRequest) returns (BlockResponse);
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
@@ -22,6 +23,25 @@ message LikeRequest {
 message LikeResponse {
   bool matched = 1;
   string conversation_id = 2;
+}
+
+message ListLikesRequest {
+  // incoming returns people who liked the caller; outgoing returns people the caller liked.
+  string direction = 1;
+  string cursor = 2;
+  uint32 limit = 3;
+}
+
+message Like {
+  dating.common.v1.PublicProfile peer = 1;
+  bool matched = 2;
+  string conversation_id = 3;
+  string match_id = 4;
+}
+
+message ListLikesResponse {
+  repeated Like likes = 1;
+  string next_cursor = 2;
 }
 
 message ListMatchesRequest {

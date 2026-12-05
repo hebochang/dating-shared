@@ -7,6 +7,7 @@
   {"method":"POST","path":"/v1/profile/update","domain":"profile","rpcMethod":"/dating.profile.v1.ProfileService/UpdateProfile","idempotency":true},
   {"method":"POST","path":"/v1/discovery/candidates","domain":"discovery","rpcMethod":"/dating.discovery.v1.DiscoveryService/ListCandidates"},
   {"method":"POST","path":"/v1/interaction/like","domain":"interaction","rpcMethod":"/dating.interaction.v1.InteractionService/Like","idempotency":true},
+  {"method":"POST","path":"/v1/interaction/likes","domain":"interaction","rpcMethod":"/dating.interaction.v1.InteractionService/ListLikes"},
   {"method":"POST","path":"/v1/interaction/matches","domain":"interaction","rpcMethod":"/dating.interaction.v1.InteractionService/ListMatches"},
   {"method":"POST","path":"/v1/interaction/block","domain":"interaction","rpcMethod":"/dating.interaction.v1.InteractionService/Block","idempotency":true},
   {"method":"POST","path":"/v1/messages/send","domain":"interaction","rpcMethod":"/dating.interaction.v1.InteractionService/SendMessage","idempotency":true},

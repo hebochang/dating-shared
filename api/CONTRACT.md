@@ -36,6 +36,12 @@ HTTP 成功响应使用 protobuf 输出消息本身。错误由网关返回 HTTP
 
 请求字段不合法返回 400，注册名已被占用返回 409，用户名或密码错误统一返回 401。公开环境的密码请求应使用 HTTPS。
 
+## 收到和送出的喜欢
+
+`POST /v1/interaction/likes` 要求登录。请求体用 `direction` 指定 `incoming`（喜欢我的人）或 `outgoing`（我喜欢的人），并可传入 `limit` 和 `cursor`。默认每页 30 条，最多 100 条，按对方用户 ID 排序。同一方向的下一页使用上次返回的 `nextCursor`。
+
+结果 `likes` 中每条记录包含 `peer`。已互相喜欢时同时返回 `matched: true`、`matchId` 和 `conversationId`。任意一方拉黑后，对方从列表中隐藏。按 ProtoJSON 默认规则，空的 `likes` 或 `nextCursor` 可能缺省。
+
 ## 协议生成
 
 重新生成 Go 协议代码执行 `bash proto/generate.sh`，依赖 Go 和 protoc 33.0，脚本会安装固定版本的 Go 插件，同时更新 HTTP 文档。单独更新 HTTP 文档执行 `go run ./api/specgen`。`openapi.json` 与 `dating.api` 用于接口设计和客户端对接，路由和消息定义以 `routes.json` 与 `proto/` 为准。
