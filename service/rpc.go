@@ -23,6 +23,14 @@ func RunRPC(group string, register func(*grpc.Server)) {
 // RunRPCWithClients 在注册处理器时提供已配置的依赖。
 // 运行时持有这些客户端，并在进程关闭时关闭它们。
 func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, *dependencies.Clients)) {
+	RunRPCWithSetup(group, func(c config.Config, clients *dependencies.Clients) (func(*grpc.Server), func(), error) {
+		return func(server *grpc.Server) { register(server, c, clients) }, nil, nil
+	})
+}
+
+// RunRPCWithSetup prepares service-specific dependencies before serving requests.
+// Its cleanup runs before the shared dependencies close.
+func RunRPCWithSetup(group string, setup func(config.Config, *dependencies.Clients) (register func(*grpc.Server), cleanup func(), err error)) {
 	runCLI([]string{"rpc"}, group, func(c config.Config, clients *dependencies.Clients) (Process, error) {
 		var rc zrpc.RpcServerConf
 		if err := conf.FillDefault(&rc); err != nil {
@@ -33,10 +41,15 @@ func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, 
 		rc.Middlewares.Stat = false // 请求日志可能包含私密消息正文。
 		rc.Middlewares.Breaker = false
 
-		server, err := zrpc.NewServer(rc, func(server *grpc.Server) {
-			register(server, c, clients)
-		})
+		register, cleanup, err := setup(c, clients)
 		if err != nil {
+			return Process{}, err
+		}
+		server, err := zrpc.NewServer(rc, register)
+		if err != nil {
+			if cleanup != nil {
+				cleanup()
+			}
 			return Process{}, err
 		}
 		server.AddUnaryInterceptors(auth.ServiceInterceptor(os.Getenv(c.Security.ServiceTokenEnv)))
@@ -44,6 +57,9 @@ func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, 
 			cfg, err := tlsutil.TLS(c.Security.TLS, true)
 			if err != nil {
 				server.Stop()
+				if cleanup != nil {
+					cleanup()
+				}
 				return Process{}, err
 			}
 			server.AddOptions(grpc.Creds(credentials.NewTLS(cfg)))
@@ -54,7 +70,12 @@ func RunRPCWithClients(group string, register func(*grpc.Server, config.Config, 
 				server.Start()
 				return nil
 			},
-			Close: server.Stop,
+			Close: func() {
+				server.Stop()
+				if cleanup != nil {
+					cleanup()
+				}
+			},
 		}, nil
 	})
 }

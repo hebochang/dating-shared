@@ -1,6 +1,24 @@
 {
   "components": {
     "schemas": {
+      "dating.account.v1.GenderResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "gender": {
+            "enum": [
+              "男",
+              "女"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dating.account.v1.GetGenderRequest": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
       "dating.account.v1.LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -84,6 +102,22 @@
         },
         "type": "object"
       },
+      "dating.account.v1.SetGenderRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "gender": {
+            "enum": [
+              "男",
+              "女"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "gender"
+        ],
+        "type": "object"
+      },
       "dating.common.v1.ChatMessage": {
         "additionalProperties": false,
         "properties": {
@@ -130,6 +164,16 @@
           },
           "peer": {
             "$ref": "#/components/schemas/dating.common.v1.PublicProfile"
+          },
+          "peerDeliveredSequence": {
+            "description": "Unsigned 64-bit integer encoded as decimal text by ProtoJSON.",
+            "pattern": "^[0-9]+$",
+            "type": "string"
+          },
+          "peerReadSequence": {
+            "description": "Unsigned 64-bit integer encoded as decimal text by ProtoJSON.",
+            "pattern": "^[0-9]+$",
+            "type": "string"
           },
           "readSequence": {
             "description": "Unsigned 64-bit integer encoded as decimal text by ProtoJSON.",
@@ -836,6 +880,141 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/account/gender/get": {
+      "post": {
+        "operationId": "accountGetGender",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dating.account.v1.GetGenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dating.account.v1.GenderResponse"
+                }
+              }
+            },
+            "description": "Implemented operation response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GetGender",
+        "tags": [
+          "account"
+        ],
+        "x-admin-only": false,
+        "x-grpc-method": "/dating.account.v1.AccountService/GetGender"
+      }
+    },
+    "/v1/account/gender/set": {
+      "post": {
+        "operationId": "accountSetGender",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dating.account.v1.SetGenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dating.account.v1.GenderResponse"
+                }
+              }
+            },
+            "description": "Implemented operation response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "409": {
+            "description": "Account gender is already set to a different value"
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Required service unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "SetGender",
+        "tags": [
+          "account"
+        ],
+        "x-admin-only": false,
+        "x-grpc-method": "/dating.account.v1.AccountService/SetGender"
+      }
+    },
     "/v1/account/login": {
       "post": {
         "operationId": "accountLogin",

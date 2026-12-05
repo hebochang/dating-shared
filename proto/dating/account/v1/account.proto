@@ -19,6 +19,8 @@ service AccountService {
   rpc RegisterPassword(PasswordRequest) returns (LoginResponse);
   // 校验用户名和密码并签发登录令牌。
   rpc LoginPassword(PasswordRequest) returns (LoginResponse);
+  rpc GetGender(GetGenderRequest) returns (GenderResponse);
+  rpc SetGender(SetGenderRequest) returns (GenderResponse);
 }
 
 message SendCodeRequest {
@@ -66,4 +68,15 @@ message PasswordRequest {
   // 可选。刷新令牌时使用同一安装标识。
   string device_id = 3;
   string idempotency_key = 4;
+}
+
+message GetGenderRequest {}
+
+message SetGenderRequest {
+  string gender = 1;
+}
+
+message GenderResponse {
+  // 账号尚未选择时为空。
+  string gender = 1;
 }

@@ -36,6 +36,12 @@ HTTP 成功响应使用 protobuf 输出消息本身。错误由网关返回 HTTP
 
 请求字段不合法返回 400，注册名已被占用返回 409，用户名或密码错误统一返回 401。公开环境的密码请求应使用 HTTPS。
 
+## 账号性别
+
+`POST /v1/account/gender/get` 使用空请求体 `{}`，返回账号已设置的 `gender`。账号尚未设置时返回 `{}`。
+
+`POST /v1/account/gender/set` 接受 `{"gender":"男"}` 或 `{"gender":"女"}`。首次设置和相同值重试返回已保存的值，更换为另一值返回 409。两个接口都需要登录，从访问令牌识别当前账号。
+
 ## 收到和送出的喜欢
 
 `POST /v1/interaction/likes` 要求登录。请求体用 `direction` 指定 `incoming`（喜欢我的人）或 `outgoing`（我喜欢的人），并可传入 `limit` 和 `cursor`。默认每页 30 条，最多 100 条，按对方用户 ID 排序。同一方向的下一页使用上次返回的 `nextCursor`。

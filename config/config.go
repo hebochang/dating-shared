@@ -191,11 +191,17 @@ func (c Config) Validate() error {
 		return errors.New("Kafka brokers are required")
 	}
 	if c.Worker.Enabled && c.Role == "worker" {
-		if c.Worker.Kind != "outbox" {
+		switch c.Worker.Kind {
+		case "chat-projector":
+			if !c.Dependencies.Kafka.Enabled || !c.Dependencies.Redis.Enabled {
+				return errors.New("chat projector requires Kafka and Redis")
+			}
+		case "outbox":
+			if !c.Dependencies.MySQL.Enabled || !c.Dependencies.Kafka.Enabled {
+				return errors.New("outbox worker requires MySQL and Kafka")
+			}
+		default:
 			return errors.New("business consumers are unimplemented; keep Worker.Enabled=false")
-		}
-		if !c.Dependencies.MySQL.Enabled || !c.Dependencies.Kafka.Enabled {
-			return errors.New("outbox worker requires MySQL and Kafka")
 		}
 	}
 	if c.Mode == service.ProMode {

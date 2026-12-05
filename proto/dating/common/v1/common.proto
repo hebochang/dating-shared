@@ -48,4 +48,6 @@ message ConversationSummary {
   ChatMessage latest_message = 3;
   uint64 read_sequence = 4;
   uint64 latest_sequence = 5;
+  uint64 peer_delivered_sequence = 6;
+  uint64 peer_read_sequence = 7;
 }

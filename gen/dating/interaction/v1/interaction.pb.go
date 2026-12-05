@@ -656,7 +656,7 @@ func (x *SendMessageRequest) GetIdempotencyKey() string {
 
 type SendMessageResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 后续实现只会在持久化提交之后返回此值。
+	// 已持久化的消息。
 	AcceptedMessage *v1.ChatMessage `protobuf:"bytes,1,opt,name=accepted_message,json=acceptedMessage,proto3" json:"accepted_message,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -697,6 +697,128 @@ func (x *SendMessageResponse) GetAcceptedMessage() *v1.ChatMessage {
 		return x.AcceptedMessage
 	}
 	return nil
+}
+
+// Internal Kafka command keyed by request.conversation_id.
+type ChatCommand struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorId       string                 `protobuf:"bytes,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	Request       *SendMessageRequest    `protobuf:"bytes,2,opt,name=request,proto3" json:"request,omitempty"`
+	ReplyId       string                 `protobuf:"bytes,3,opt,name=reply_id,json=replyId,proto3" json:"reply_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatCommand) Reset() {
+	*x = ChatCommand{}
+	mi := &file_dating_interaction_v1_interaction_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatCommand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatCommand) ProtoMessage() {}
+
+func (x *ChatCommand) ProtoReflect() protoreflect.Message {
+	mi := &file_dating_interaction_v1_interaction_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatCommand.ProtoReflect.Descriptor instead.
+func (*ChatCommand) Descriptor() ([]byte, []int) {
+	return file_dating_interaction_v1_interaction_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ChatCommand) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *ChatCommand) GetRequest() *SendMessageRequest {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *ChatCommand) GetReplyId() string {
+	if x != nil {
+		return x.ReplyId
+	}
+	return ""
+}
+
+// Immutable Kafka event keyed by message.conversation_id.
+type ChatAccepted struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       *v1.ChatMessage        `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	FirstUserId   string                 `protobuf:"bytes,2,opt,name=first_user_id,json=firstUserId,proto3" json:"first_user_id,omitempty"`
+	SecondUserId  string                 `protobuf:"bytes,3,opt,name=second_user_id,json=secondUserId,proto3" json:"second_user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatAccepted) Reset() {
+	*x = ChatAccepted{}
+	mi := &file_dating_interaction_v1_interaction_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatAccepted) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatAccepted) ProtoMessage() {}
+
+func (x *ChatAccepted) ProtoReflect() protoreflect.Message {
+	mi := &file_dating_interaction_v1_interaction_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatAccepted.ProtoReflect.Descriptor instead.
+func (*ChatAccepted) Descriptor() ([]byte, []int) {
+	return file_dating_interaction_v1_interaction_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ChatAccepted) GetMessage() *v1.ChatMessage {
+	if x != nil {
+		return x.Message
+	}
+	return nil
+}
+
+func (x *ChatAccepted) GetFirstUserId() string {
+	if x != nil {
+		return x.FirstUserId
+	}
+	return ""
+}
+
+func (x *ChatAccepted) GetSecondUserId() string {
+	if x != nil {
+		return x.SecondUserId
+	}
+	return ""
 }
 
 var File_dating_interaction_v1_interaction_proto protoreflect.FileDescriptor
@@ -748,7 +870,15 @@ const file_dating_interaction_v1_interaction_proto_rawDesc = "" +
 	"\acontent\x18\x03 \x01(\v2 .dating.common.v1.MessageContentR\acontent\x12'\n" +
 	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"_\n" +
 	"\x13SendMessageResponse\x12H\n" +
-	"\x10accepted_message\x18\x01 \x01(\v2\x1d.dating.common.v1.ChatMessageR\x0facceptedMessage2\xe5\x03\n" +
+	"\x10accepted_message\x18\x01 \x01(\v2\x1d.dating.common.v1.ChatMessageR\x0facceptedMessage\"\x88\x01\n" +
+	"\vChatCommand\x12\x19\n" +
+	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12C\n" +
+	"\arequest\x18\x02 \x01(\v2).dating.interaction.v1.SendMessageRequestR\arequest\x12\x19\n" +
+	"\breply_id\x18\x03 \x01(\tR\areplyId\"\x91\x01\n" +
+	"\fChatAccepted\x127\n" +
+	"\amessage\x18\x01 \x01(\v2\x1d.dating.common.v1.ChatMessageR\amessage\x12\"\n" +
+	"\rfirst_user_id\x18\x02 \x01(\tR\vfirstUserId\x12$\n" +
+	"\x0esecond_user_id\x18\x03 \x01(\tR\fsecondUserId2\xe5\x03\n" +
 	"\x12InteractionService\x12O\n" +
 	"\x04Like\x12\".dating.interaction.v1.LikeRequest\x1a#.dating.interaction.v1.LikeResponse\x12^\n" +
 	"\tListLikes\x12'.dating.interaction.v1.ListLikesRequest\x1a(.dating.interaction.v1.ListLikesResponse\x12d\n" +
@@ -768,7 +898,7 @@ func file_dating_interaction_v1_interaction_proto_rawDescGZIP() []byte {
 	return file_dating_interaction_v1_interaction_proto_rawDescData
 }
 
-var file_dating_interaction_v1_interaction_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_dating_interaction_v1_interaction_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_dating_interaction_v1_interaction_proto_goTypes = []any{
 	(*LikeRequest)(nil),           // 0: dating.interaction.v1.LikeRequest
 	(*LikeResponse)(nil),          // 1: dating.interaction.v1.LikeResponse
@@ -782,34 +912,38 @@ var file_dating_interaction_v1_interaction_proto_goTypes = []any{
 	(*BlockResponse)(nil),         // 9: dating.interaction.v1.BlockResponse
 	(*SendMessageRequest)(nil),    // 10: dating.interaction.v1.SendMessageRequest
 	(*SendMessageResponse)(nil),   // 11: dating.interaction.v1.SendMessageResponse
-	(*v1.PublicProfile)(nil),      // 12: dating.common.v1.PublicProfile
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*v1.MessageContent)(nil),     // 14: dating.common.v1.MessageContent
-	(*v1.ChatMessage)(nil),        // 15: dating.common.v1.ChatMessage
+	(*ChatCommand)(nil),           // 12: dating.interaction.v1.ChatCommand
+	(*ChatAccepted)(nil),          // 13: dating.interaction.v1.ChatAccepted
+	(*v1.PublicProfile)(nil),      // 14: dating.common.v1.PublicProfile
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*v1.MessageContent)(nil),     // 16: dating.common.v1.MessageContent
+	(*v1.ChatMessage)(nil),        // 17: dating.common.v1.ChatMessage
 }
 var file_dating_interaction_v1_interaction_proto_depIdxs = []int32{
-	12, // 0: dating.interaction.v1.Like.peer:type_name -> dating.common.v1.PublicProfile
+	14, // 0: dating.interaction.v1.Like.peer:type_name -> dating.common.v1.PublicProfile
 	3,  // 1: dating.interaction.v1.ListLikesResponse.likes:type_name -> dating.interaction.v1.Like
-	12, // 2: dating.interaction.v1.Match.peer:type_name -> dating.common.v1.PublicProfile
-	13, // 3: dating.interaction.v1.Match.matched_at:type_name -> google.protobuf.Timestamp
+	14, // 2: dating.interaction.v1.Match.peer:type_name -> dating.common.v1.PublicProfile
+	15, // 3: dating.interaction.v1.Match.matched_at:type_name -> google.protobuf.Timestamp
 	6,  // 4: dating.interaction.v1.ListMatchesResponse.matches:type_name -> dating.interaction.v1.Match
-	14, // 5: dating.interaction.v1.SendMessageRequest.content:type_name -> dating.common.v1.MessageContent
-	15, // 6: dating.interaction.v1.SendMessageResponse.accepted_message:type_name -> dating.common.v1.ChatMessage
-	0,  // 7: dating.interaction.v1.InteractionService.Like:input_type -> dating.interaction.v1.LikeRequest
-	2,  // 8: dating.interaction.v1.InteractionService.ListLikes:input_type -> dating.interaction.v1.ListLikesRequest
-	5,  // 9: dating.interaction.v1.InteractionService.ListMatches:input_type -> dating.interaction.v1.ListMatchesRequest
-	8,  // 10: dating.interaction.v1.InteractionService.Block:input_type -> dating.interaction.v1.BlockRequest
-	10, // 11: dating.interaction.v1.InteractionService.SendMessage:input_type -> dating.interaction.v1.SendMessageRequest
-	1,  // 12: dating.interaction.v1.InteractionService.Like:output_type -> dating.interaction.v1.LikeResponse
-	4,  // 13: dating.interaction.v1.InteractionService.ListLikes:output_type -> dating.interaction.v1.ListLikesResponse
-	7,  // 14: dating.interaction.v1.InteractionService.ListMatches:output_type -> dating.interaction.v1.ListMatchesResponse
-	9,  // 15: dating.interaction.v1.InteractionService.Block:output_type -> dating.interaction.v1.BlockResponse
-	11, // 16: dating.interaction.v1.InteractionService.SendMessage:output_type -> dating.interaction.v1.SendMessageResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	16, // 5: dating.interaction.v1.SendMessageRequest.content:type_name -> dating.common.v1.MessageContent
+	17, // 6: dating.interaction.v1.SendMessageResponse.accepted_message:type_name -> dating.common.v1.ChatMessage
+	10, // 7: dating.interaction.v1.ChatCommand.request:type_name -> dating.interaction.v1.SendMessageRequest
+	17, // 8: dating.interaction.v1.ChatAccepted.message:type_name -> dating.common.v1.ChatMessage
+	0,  // 9: dating.interaction.v1.InteractionService.Like:input_type -> dating.interaction.v1.LikeRequest
+	2,  // 10: dating.interaction.v1.InteractionService.ListLikes:input_type -> dating.interaction.v1.ListLikesRequest
+	5,  // 11: dating.interaction.v1.InteractionService.ListMatches:input_type -> dating.interaction.v1.ListMatchesRequest
+	8,  // 12: dating.interaction.v1.InteractionService.Block:input_type -> dating.interaction.v1.BlockRequest
+	10, // 13: dating.interaction.v1.InteractionService.SendMessage:input_type -> dating.interaction.v1.SendMessageRequest
+	1,  // 14: dating.interaction.v1.InteractionService.Like:output_type -> dating.interaction.v1.LikeResponse
+	4,  // 15: dating.interaction.v1.InteractionService.ListLikes:output_type -> dating.interaction.v1.ListLikesResponse
+	7,  // 16: dating.interaction.v1.InteractionService.ListMatches:output_type -> dating.interaction.v1.ListMatchesResponse
+	9,  // 17: dating.interaction.v1.InteractionService.Block:output_type -> dating.interaction.v1.BlockResponse
+	11, // 18: dating.interaction.v1.InteractionService.SendMessage:output_type -> dating.interaction.v1.SendMessageResponse
+	14, // [14:19] is the sub-list for method output_type
+	9,  // [9:14] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_dating_interaction_v1_interaction_proto_init() }
@@ -823,7 +957,7 @@ func file_dating_interaction_v1_interaction_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dating_interaction_v1_interaction_proto_rawDesc), len(file_dating_interaction_v1_interaction_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -3,6 +3,8 @@
   {"method":"POST","path":"/v1/account/password/register","domain":"account","rpcMethod":"/dating.account.v1.AccountService/RegisterPassword","public":true,"idempotency":true},
   {"method":"POST","path":"/v1/account/password/login","domain":"account","rpcMethod":"/dating.account.v1.AccountService/LoginPassword","public":true,"idempotency":true},
   {"method":"POST","path":"/v1/account/refresh","domain":"account","rpcMethod":"/dating.account.v1.AccountService/RefreshSession","public":true,"idempotency":true},
+  {"method":"POST","path":"/v1/account/gender/get","domain":"account","rpcMethod":"/dating.account.v1.AccountService/GetGender"},
+  {"method":"POST","path":"/v1/account/gender/set","domain":"account","rpcMethod":"/dating.account.v1.AccountService/SetGender"},
   {"method":"POST","path":"/v1/profile/get","domain":"profile","rpcMethod":"/dating.profile.v1.ProfileService/GetProfile"},
   {"method":"POST","path":"/v1/profile/update","domain":"profile","rpcMethod":"/dating.profile.v1.ProfileService/UpdateProfile","idempotency":true},
   {"method":"POST","path":"/v1/discovery/candidates","domain":"discovery","rpcMethod":"/dating.discovery.v1.DiscoveryService/ListCandidates"},

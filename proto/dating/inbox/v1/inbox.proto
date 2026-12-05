@@ -10,6 +10,8 @@ service InboxService {
   rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
   rpc MarkRead(MarkReadRequest) returns (MarkReadResponse);
+  rpc ListDeliveries(ListDeliveriesRequest) returns (ListDeliveriesResponse);
+  rpc AckDelivery(AckDeliveryRequest) returns (AckDeliveryResponse);
 }
 
 message ListConversationsRequest {
@@ -42,4 +44,28 @@ message MarkReadRequest {
 
 message MarkReadResponse {
   uint64 read_sequence = 1;
+}
+
+message ListDeliveriesRequest {
+  string device_id = 1;
+  uint32 limit = 2;
+}
+
+message ListDeliveriesResponse {
+  repeated Delivery deliveries = 1;
+}
+
+message Delivery {
+  uint64 sequence = 1;
+  string conversation_id = 2;
+  dating.common.v1.ChatMessage message = 3;
+}
+
+message AckDeliveryRequest {
+  string device_id = 1;
+  uint64 delivery_sequence = 2;
+}
+
+message AckDeliveryResponse {
+  uint64 delivery_sequence = 1;
 }

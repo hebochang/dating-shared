@@ -81,6 +81,12 @@ func generate() error {
 			schema["required"] = []string{"direction"}
 			properties["direction"] = object{"type": "string", "enum": []string{"incoming", "outgoing"}}
 		}
+		if name == "dating.account.v1.SetGenderRequest" || name == "dating.account.v1.GenderResponse" {
+			properties["gender"] = object{"type": "string", "enum": []string{"男", "女"}}
+			if name == "dating.account.v1.SetGenderRequest" {
+				schema["required"] = []string{"gender"}
+			}
+		}
 		schemas[name] = schema
 	}
 	paths := object{}
@@ -103,6 +109,12 @@ func generate() error {
 			responses["409"] = object{"description": "Idempotency conflict"}
 			if method.Name() == "RegisterPassword" {
 				responses["409"] = object{"description": "Username already registered or idempotency conflict"}
+			}
+			if method.Name() == "SetGender" {
+				responses["409"] = object{"description": "Account gender is already set to a different value"}
+			}
+			if method.Name() == "GetGender" {
+				delete(responses, "409")
 			}
 		}
 		if r.Domain == "interaction" && method.Name() == "ListLikes" {

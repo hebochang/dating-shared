@@ -7,6 +7,13 @@ info (
 	version: "0.3.0"
 )
 
+type DatingAccountV1GenderResponse {
+	Gender string `json:"gender,optional"`
+}
+
+type DatingAccountV1GetGenderRequest {
+}
+
 type DatingAccountV1LoginRequest {
 	ChallengeId string `json:"challengeId,optional"`
 	Code string `json:"code,optional"`
@@ -35,6 +42,10 @@ type DatingAccountV1RefreshSessionRequest {
 	IdempotencyKey string `json:"idempotencyKey,optional"`
 }
 
+type DatingAccountV1SetGenderRequest {
+	Gender string `json:"gender,optional"`
+}
+
 type DatingCommonV1ChatMessage {
 	MessageId string `json:"messageId,optional"`
 	ConversationId string `json:"conversationId,optional"`
@@ -51,6 +62,8 @@ type DatingCommonV1ConversationSummary {
 	LatestMessage DatingCommonV1ChatMessage `json:"latestMessage,optional"`
 	ReadSequence string `json:"readSequence,optional"`
 	LatestSequence string `json:"latestSequence,optional"`
+	PeerDeliveredSequence string `json:"peerDeliveredSequence,optional"`
+	PeerReadSequence string `json:"peerReadSequence,optional"`
 }
 
 type DatingCommonV1ImageContent {
@@ -313,6 +326,24 @@ service dating-api {
 service dating-api {
 	@handler accountRefreshSession
 	post /v1/account/refresh (DatingAccountV1RefreshSessionRequest) returns (DatingAccountV1LoginResponse)
+}
+
+@server (
+	group: account
+	jwt: Auth
+)
+service dating-api {
+	@handler accountGetGender
+	post /v1/account/gender/get (DatingAccountV1GetGenderRequest) returns (DatingAccountV1GenderResponse)
+}
+
+@server (
+	group: account
+	jwt: Auth
+)
+service dating-api {
+	@handler accountSetGender
+	post /v1/account/gender/set (DatingAccountV1SetGenderRequest) returns (DatingAccountV1GenderResponse)
 }
 
 @server (

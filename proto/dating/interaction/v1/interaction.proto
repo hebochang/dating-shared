@@ -81,6 +81,20 @@ message SendMessageRequest {
 }
 
 message SendMessageResponse {
-  // 后续实现只会在持久化提交之后返回此值。
+  // 已持久化的消息。
   dating.common.v1.ChatMessage accepted_message = 1;
+}
+
+// Internal Kafka command keyed by request.conversation_id.
+message ChatCommand {
+  string actor_id = 1;
+  SendMessageRequest request = 2;
+  string reply_id = 3;
+}
+
+// Immutable Kafka event keyed by message.conversation_id.
+message ChatAccepted {
+  dating.common.v1.ChatMessage message = 1;
+  string first_user_id = 2;
+  string second_user_id = 3;
 }
